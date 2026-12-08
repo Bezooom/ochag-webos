@@ -58,7 +58,7 @@
 ![webOS](https://img.shields.io/badge/webOS-4.x%20%7C%20root-brightgreen)
 ![Hearth](https://img.shields.io/badge/Launcher-Hearth-purple)
 ![TorrServer](https://img.shields.io/badge/Torrents-TorrServer%20%3A8090-orange)
-[![tests](https://img.shields.io/badge/contract%20tests-13%2F13%20PASS-success)](https://github.com/Bezooom/ochag-webos/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/contract%20tests-15%2F15%20PASS-success)](https://github.com/Bezooom/ochag-webos/actions/workflows/ci.yml)
 [![CI](https://github.com/Bezooom/ochag-webos/actions/workflows/ci.yml/badge.svg)](https://github.com/Bezooom/ochag-webos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
@@ -153,7 +153,7 @@ ochag-webos/
 ├── tools/
 │   └── torrserver-headless.sh # ar → data.tar.gz → бинарь; install/start/stop/status/uninstall
 ├── tests/
-│   └── run.sh                 # 13 контрактных проверок без телевизора (ssh подменён фейком)
+│   └── run.sh                 # 15 контрактных проверок без телевизора (ssh подменён фейком)
 └── docs/
     ├── VERIFICATION.md        # стенд, сырые логи приёмки, хронология
     └── FIRMWARE-POSTMORTEM.md # 12 механизмов прошивки: почему ломается и чем лечится
@@ -212,7 +212,7 @@ $ make test
   PASS  большой ipk → сервер на самом ТВ
   PASS  keybinds.json разбирается и указывает на лаунчер
   ...
-13 passed, 0 failed
+15 passed, 0 failed
 ```
 
 ---
@@ -309,7 +309,7 @@ MIT © 2026 Pavel Naumov. Товарные знаки LG, webOS, Hearth, OMP, To
 
 ## 🌍 English summary
 
-Kit for a rooted LG webOS 4.x TV: a quiet Hearth home launcher bound to the Home key, TorrServer as a daemon on :8090, the OMP player, RU streaming app ids, and init.d hooks — all idempotent. Includes a post-mortem of 12 firmware pitfalls. 13 contract tests run without a TV (ssh is faked) in GitHub Actions.
+Kit for a rooted LG webOS 4.x TV: a quiet Hearth home launcher bound to the Home key, TorrServer as a daemon on :8090, the OMP player, RU streaming app ids, and init.d hooks — all idempotent. Includes a post-mortem of 12 firmware pitfalls + the Dev Mode gate. 15 contract tests run without a TV (ssh is faked) in GitHub Actions.
 
 ## 📬 Контакты
 
