@@ -54,7 +54,31 @@ hc_luna() {  # uri json [replies]
 hc_push() { tv_ssh "cat > $2" < "$1" || die "push $1 → $2"; }
 
 # hc_out — вытаскивает stdoutString из ответа exec и разэкранирует \n и \"
-hc_out() { sed -n 's/.*"stdoutString":"\(.*\)","stdoutBytes".*/\1/p' | sed 's/\\n/\n/g; s/\\"/"/g'; }
+hc_out() {
+  sed -n -e 's/.*"stdoutString":"\(.*\)","stdoutBytes".*/\1/p' \
+         -e 's/.*"stdoutString":"\(.*\)"}.*/\1/p' |
+    sed 's/\\n/\n/g; s/\\"/"/g'
+}
+
+# Включён ли Developer Mode. Без него SAM не видит ни одного приложения из /media/developer/apps,
+# хотя пакеты установлены: launch → "not exist", Home → чёрная заглушка (FIRMWARE-POSTMORTEM §8).
+hc_devmode_on() {
+  [ "$HBC_TEST" = 1 ] && return 0
+  printf "luna-send -a webosbrew -n 1 luna://com.webos.service.devmode/getDevMode '{}'\n" |
+    hc_exec | hc_out | grep -q '"enabled":true'
+}
+
+devmode_warn() {
+  hc_devmode_on && { log "Developer Mode включён"; return 0; }
+  cat >&2 <<'WARN'
+[kit] Developer Mode выключен (getDevMode.enabled=false).
+      Установка пройдёт, но SAM не покажет приложение: launch → "not exist",
+      подмена Home упрётся в чёрную заглушку. Включи Developer Mode
+      (Dev Mode Status → ON, Key server → ON) и повтори шаг; сессия живёт 1000 ч,
+      приложения возвращаются без переустановки.
+WARN
+  return 1
+}
 
 hc_root() {  # быстрая проверка root
   if [ "$HBC_TEST" = 1 ]; then echo 0; return 0; fi

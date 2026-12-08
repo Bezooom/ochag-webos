@@ -17,8 +17,14 @@ cat > "$WORK/bin/ssh" <<'SH'
 : "${FAKE_DIR:?}"
 { printf '### %s\n' "$*"; cat; printf '\n'; } >> "$FAKE_DIR/stdin.log"
 case "$*" in
-  *exec*) echo '{"returnValue":true,"stdoutString":"HOOKED\n"}' ;;
-  *)      echo '{"returnValue":true,"stdoutString":"0\n"}' ;;
+  *exec*)
+    case "${FAKE_EXEC_OUT:-hook}" in
+      on)  printf '%s' '{"returnValue":true,"stdoutString":"{\"enabled\":true}\n"}' ;;
+      off) printf '%s' '{"returnValue":true,"stdoutString":"{\"enabled\":false}\n"}' ;;
+      *)   printf '%s' '{"returnValue":true,"stdoutString":"HOOKED\n"}' ;;
+    esac
+    echo ;;
+  *) printf '%s\n' '{"returnValue":true,"stdoutString":"0\n"}' ;;
 esac
 SH
 chmod +x "$WORK/bin/ssh"
@@ -57,6 +63,10 @@ out=$(HBC_TEST=1 hc_install_ipk "$WORK/small.ipk" x 2>/dev/null)
 echo "$out" | grep -q 'MODE=pc' && ok "маленький ipk → HTTP с компьютера" || bad "маленький ipk: $out"
 out=$(HBC_TEST=1 hc_install_ipk "$WORK/big.ipk" x 2>/dev/null)
 echo "$out" | grep -q 'MODE=tv' && ok "большой ipk → сервер на самом ТВ" || bad "большой ipk: $out"
+
+# --- 3c. гейт Developer Mode ---------------------------------------
+FAKE_EXEC_OUT=off hc_devmode_on && bad "hc_devmode_on: выключенный режим принят за включённый" || ok "hc_devmode_on: выключенный Dev Mode распознан"
+FAKE_EXEC_OUT=on  hc_devmode_on && ok "hc_devmode_on: включённый Dev Mode распознан" || bad "hc_devmode_on: включённый Dev Mode не распознан"
 
 # --- 4. keybinds.json валиден и ведёт в лаунчер -----------------------
 printf '{"773":{"action":"launch","id":"tld.my.customlauncher"}}' > "$WORK/kb.json"

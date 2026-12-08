@@ -128,6 +128,10 @@ flowchart TD
 4. **Dev Mode истекает** → `Unknown method "install" for category "/dev"`, а `ares-novacom --getkey` врёт про «Failed to get ssh private key».
 5. **Ключ Dev Mode — зашифрованный PEM** на `http://<TV>:9991/webos_rsa`, пароль — 6-значный код с экрана.
 6. **`luna-send-pub` без TTY молчит**, а `getForegroundAppInfo` для `prisoner` закрыт — только root-сессия.
+7. **Выключенный Dev Mode прячет все dev-приложения целиком**: `getDevMode.enabled=false` →
+   `listApps` без единого dev-пакета, `launch → "not exist"`, Home показывает чёрную заглушку.
+   Файлы целы; пересканирования в 4.5 нет; лечится включением Developer Mode (сессия 1000 ч),
+   после чего приложения возвращаются без переустановки.
 
 ---
 

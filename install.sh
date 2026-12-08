@@ -22,6 +22,7 @@ need_root() {
   _uid=$(hc_root)
   [ "$_uid" = 0 ] || die "нет root через HBC (id -u = '${_uid:-?}'); проверь nc -z $TV $SSH_PORT"
   log "root подтверждён"
+  devmode_warn || true
 }
 
 do_hearth() {
@@ -71,6 +72,7 @@ do_verify() {
   printf '== foreground:  '
   printf "luna-send -a webosbrew -n 1 luna://com.webos.applicationManager/getForegroundAppInfo '{}'\n" |
     hc_exec | hc_out | sed -n 's/.*"appId":"\([^"]*\)".*/\1/p' | head -1
+  printf '== dev-mode:    '; hc_devmode_on && echo "ON" || echo "OFF (приложения установятся, но будут невидимы)"
   printf '== torrserver:  '; curl -fsS "http://$TV:${TS_PORT:-8090}/echo" || echo "нет"
   echo
 }

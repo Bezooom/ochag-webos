@@ -157,7 +157,58 @@ luna-send -a webosbrew -n 1 luna://com.webos.applicationManager/getForegroundApp
 
 ---
 
-## 8. Два способа подменить Home и почему они конфликтуют
+## 8. Выключенный Dev Mode делает невидимыми ВСЕ dev-приложения
+
+Симптом: экран Home открывает чёрную заглушку, `launch` любого нашего приложения отвечает
+`"not exist"`, в списке приложений нет ни Hearth, ни Input Hook, ни OMP. При этом файлы и записи
+в базе целы:
+
+```text
+$ ls /media/developer/apps/usr/palm/packages/
+com.razagr.stremio com.spacesarmat.torrplayer com.torrserver.app ooo.lew.lifesgoodwithoutspying
+org.webosbrew.hbchannel org.webosbrew.inputhook org.webosbrew.safeupdate tld.my.customlauncher
+youtube.leanback.v4
+$ head -c 60 …/packages/tld.my.customlauncher/packageinfo.json
+{ "id": "tld.my.customlauncher", "version": "1.2.0", "app": "tld.my.customlauncher" }
+
+$ luna-send -a webosbrew -n 1 luna://com.webos.applicationManager/listApps '{}'
+… 120 системных приложений, ни одного dev-пакета …
+$ luna-send -a webosbrew -n 1 luna://com.webos.applicationManager/launch '{"id":"tld.my.customlauncher"}'
+{"errorCode":-101,"returnValue":false,"errorText":"not exist"}
+```
+
+Настоящая причина видна двумя запросами:
+
+```text
+$ luna-send -a webosbrew -n 1 luna://com.webos.service.devmode/getDevMode '{}'
+{"enabled":false,"returnValue":true}
+$ luna-send -a webosbrew -n 1 luna://com.palmdts.devmode.service/devSessionTimeStatus '{}'
+{"returnValue":false,"remainSession":"--:--"}
+$ luna-send -a webosbrew -n 1 luna://com.palmdts.devmode.service/resetSession '{}'
+{"returnValue":false,"statusCode":"token not exist"}
+$ ls /var/luna/preferences/devmode_enabled
+cat: can't open …: No such file or directory
+```
+
+Dev Mode выключен, токен сессии отсутствует, флага `devmode_enabled` нет — и SAM **не включает
+в список ни одного приложения из `/media/developer/apps`**, хотя пакеты установлены. Это не сбой
+лаунчера и не потеря регистрации: исчезают все dev-приложения сразу, файлы остаются на диске.
+
+Пересканирование на месте отсутствует: `applicationManager/{scan,refresh,getAppList}` и
+`appInstallService/dev/list` отвечают `Unknown method` (webOS 4.5), `systemctl restart sam` список
+не пересобирает — флаг проверяется источником данных, а не процессом.
+
+**Лечение:** включить Developer Mode (приложение Developer Mode: `Dev Mode Status → ON`,
+`Key server → ON`) — сессия продлевается на 1000 ч и появляется флаг `devmode_enabled`.
+Дальше проверить `listApps`: если файлы приложения целы (они целы в нашем случае), оно должно
+вернуться в список; переустановка нужна, только когда запись пакета или файлы пропали
+(экспирация сессии с автоудалением) — установщик регистрирует пакет заново.
+
+Корень проблемы — эксплуатационный: root-нутому ТВ Dev Mode нужен не для root, а как «пропуск»
+для каталога `/media/developer`. Поэтому кит проверяет `getDevMode` перед установкой и предупреждает,
+если приложения установятся, но станут невидимыми.
+
+## 9. Два способа подменить Home и почему они конфликтуют
 
 | Способ | Механика | Плюс | Минус |
 | :--- | :--- | :--- | :--- |
@@ -188,3 +239,4 @@ luna-send -a webosbrew -n 1 luna://com.webos.applicationManager/getForegroundApp
 | зависание на `ipk parsing` | `downgrade:true` при той же версии | поднять версию |
 | `"processId":""` | приложение упало | судить по `processId` |
 | Home открывает LG-экран | нет перехвата клавиши | Input Hook (`keybinds.json`) + сторож |
+| `launch → "not exist"`, в `listApps` нет ни одного dev-приложения | Dev Mode выключен: `getDevMode.enabled=false`, нет `devmode_enabled` | включить Developer Mode (сессия 1000 ч) — приложения вернутся без переустановки |
