@@ -173,7 +173,12 @@ ochag-webos/
 
 ## 🚀 Быстрый старт
 
-Нужен root на ТВ (Homebrew Channel) и SSH-доступ на `9922`; на компьютере — `ssh`, `curl`, `node`.
+Нужен root на ТВ (Homebrew Channel), **включённый Developer Mode** и SSH-доступ на `9922`;
+на компьютере — `ssh`, `curl`, `node`.
+
+> Без Developer Mode dev-каталог `/media/developer/apps` невидим для SAM: приложение установится,
+> но `launch` ответит `not exist`, а подмена Home покажет чёрную заглушку. Кит проверяет это
+> (`make verify` → `dev-mode`) и отказывается ставить приложения при `enabled:false`.
 
 ```bash
 git clone https://github.com/Bezooom/ochag-webos && cd ochag-webos

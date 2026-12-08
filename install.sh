@@ -25,8 +25,13 @@ need_root() {
   devmode_warn || true
 }
 
+require_devmode() {
+  devmode_warn || die "Developer Mode выключен: включи его (Dev Mode Status → ON) и повтори — иначе приложение установится, но останется невидимым"
+}
+
 do_hearth() {
   need_root
+  require_devmode
   fetch "$HEARTH_IPK_URL" "$HERE/cache/hearth.ipk"
   hc_install_ipk "$HERE/cache/hearth.ipk" "$HEARTH_ID" || die "Hearth"
   install_hook "$HERE/hooks/90-launcher"  90-launcher   "$HEARTH_ID"
@@ -50,6 +55,7 @@ do_torrserver() { need_root; sh "$HERE/tools/torrserver-headless.sh" install; }
 
 do_omp() {
   need_root
+  require_devmode
   fetch "$OMP_IPK_URL" "$HERE/cache/omp.ipk"
   hc_install_ipk "$HERE/cache/omp.ipk" com.spacesarmat.torrplayer
   hc_luna luna://com.webos.applicationManager/launch '{"id":"com.spacesarmat.torrplayer"}' >/dev/null || true
@@ -58,6 +64,7 @@ do_omp() {
 
 do_youtube() {
   need_root
+  require_devmode
   _url=$(curl -fsSL https://repo.webosbrew.org/api/apps.json |
     sed -n 's/.*"ipkUrl": *"\([^"]*youtube[^"]*\.ipk\)".*/\1/p' | head -1)
   [ -n "$_url" ] || die "не нашёл ad-free YouTube в репозитории webosbrew"
